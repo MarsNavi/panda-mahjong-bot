@@ -1,0 +1,16 @@
+[Unit]
+Description=Panda Bot - 四川熊猫俱乐部比赛管理
+After=network.target docker.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/panda-bot
+ExecStart=/opt/panda-bot/venv/bin/python main.py
+Restart=always
+RestartSec=10
+StandardOutput=append:/var/log/panda-bot.log
+StandardError=append:/var/log/panda-bot-error.log
+
+[Install]
+WantedBy=multi-user.target

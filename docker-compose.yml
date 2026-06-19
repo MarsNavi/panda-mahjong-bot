@@ -1,0 +1,41 @@
+version: "3.8"
+
+services:
+  # WeChatPadPro - 微信iPad协议机器人
+  # 文档: https://github.com/WeChatPadPro/WeChatPadPro
+  wechat:
+    image: wechatpadpro/wechatpadpro:latest
+    container_name: panda-wechat
+    ports:
+      - "5001:5001"
+    environment:
+      - TOKEN=${WECHAT_TOKEN:-}
+    volumes:
+      - wechat_data:/data
+    restart: unless-stopped
+
+  # Panda Bot - 比赛管理应用
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: panda-bot
+    ports:
+      - "${PANDA_BOT_PORT:-8000}:8000"
+    environment:
+      - PANDA_WECHAT_API_BASE=http://wechat:5001
+      - PANDA_WECHAT_API_TOKEN=${WECHAT_TOKEN:-}
+      - PANDA_TARGET_GROUP_NAME=${PANDA_TARGET_GROUP_NAME:-四川熊猫国标俱乐部}
+      - PANDA_ADMIN_WECHAT_IDS=${PANDA_ADMIN_WECHAT_IDS:-}
+      - PANDA_TEAM_NAME=${PANDA_TEAM_NAME:-四川熊猫}
+      - PANDA_PLAYERS_PER_MATCH=${PANDA_PLAYERS_PER_MATCH:-2}
+    volumes:
+      - bot_data:/app/data
+      - ./panda.db:/app/panda.db
+    depends_on:
+      - wechat
+    restart: unless-stopped
+
+volumes:
+  wechat_data:
+  bot_data:
